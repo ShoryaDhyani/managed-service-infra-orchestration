@@ -3,7 +3,7 @@ import uvicorn
 import redis.asyncio as aioredis
 from database.db import get_db
 from projects.service import update_project_status
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Depends
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Request
 from contextlib import asynccontextmanager
@@ -64,10 +64,17 @@ app.include_router(user_router, prefix="/api/v1", tags=["User"], dependencies=[D
 app.include_router(auth_router, prefix="/api/v1", tags=["Auth"], dependencies=[Depends(RateLimiter(times=5, seconds=60))])
 
 
+@app.head("/health", status_code=status.HTTP_200_OK, dependencies=[Depends(RateLimiter(times=10, seconds=60))])
+@app.get("/health", status_code=status.HTTP_200_OK, dependencies=[Depends(RateLimiter(times=10, seconds=60))])
+def health_check():
+    """
+    Endpoint for uptime monitoring tools.
+    HEAD returns 200 OK with no body to save bandwidth.
+    GET returns 200 OK with a brief status payload.
+    """
+    # For a HEAD request, FastAPI automatically strips this dictionary body
+    return {"status": "online"}
 
-@app.get('/health', dependencies=[Depends(RateLimiter(times=10, seconds=60))])
-async def health_check():
-    return {'status': 'ok'}
 
 
 # ── WebSocket Endpoint ────────────────────────────────────────────
