@@ -3,7 +3,7 @@ name: MSIO CI/CD
 
 on:
   push:
-    branches: [master, main]
+    branches: [master]
   workflow_dispatch:
 
 jobs:
