@@ -18,10 +18,12 @@ jobs:
           REDIS_URL: ${{ secrets.REDIS_URL }}
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
           SERVICE_TOKEN: ${{ secrets.SERVICE_TOKEN }}
-          JWT_SECRET_KEY: ${{ secrets.JWT_KEY}}
-          JWT_ALGORITHM: ${{secrets.JWT_ALGO}}
-          JWT_EXPIRATION_MINUTES: ${{secrets.JWT_EXP}}
+          JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY}}
+          JWT_ALGORITHM: ${{secrets.JWT_ALGORITHM}}
+          JWT_EXPIRATION_MINUTES: ${{secrets.JWT_EXPIRATION_MINUTES}}
           RABBITMQ_URL: ${{secrets.RABBITMQ_URL}}
+          PEPPER: ${{secrets.PEPPER}}
+          PROXY_BASE_PATH: ${{secrets.PROXY_BASE_PATH}}
         with:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
@@ -48,6 +50,8 @@ jobs:
             JWT_EXPIRATION_MINUTES=$JWT_EXPIRATION_MINUTES
             RABBITMQ_URL=$RABBITMQ_URL
             LOCAL="true"
+            PEPPER=$PEPPER
+            PROXY_BASE_PATH=$PROXY_BASE_PATH
             EOF
 
             /opt/msio/apiServer/venv/bin/pip install -r requirements.txt
