@@ -29,7 +29,7 @@ jobs:
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
           port: ${{ secrets.VM_PORT }}
-          envs: DATABASE_URL,REDIS_URL,SECRET_KEY
+          envs: DATABASE_URL,REDIS_URL,SECRET_KEY,SERVICE_TOKEN, JWT_SECRET_KEY, JWT_ALGORITHM, JWT_EXPIRATION_MINUTES, RABBITMQ_URL, PEPPER, PROXY_BASE_PATH
           script: |
             set -e
 
