@@ -1,0 +1,58 @@
+
+name: MSIO CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to Oracle VM
+        uses: appleboy/ssh-action@v1
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REDIS_URL: ${{ secrets.REDIS_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          SERVICE_TOKEN: ${{ secrets.SERVICE_TOKEN }}
+          JWT_SECRET_KEY: ${{ secrets.JWT_KEY}}
+          JWT_ALGORITHM: ${{secrets.JWT_ALGO}}
+          JWT_EXPIRATION_MINUTES: ${{secrets.JWT_EXP}}
+          RABBITMQ_URL: ${{secrets.RABBITMQ_URL}}
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          port: ${{ secrets.VM_PORT }}
+          envs: DATABASE_URL,REDIS_URL,SECRET_KEY
+          script: |
+            set -e
+
+            cd /opt/msio
+
+            git fetch origin main
+            git reset --hard origin/main
+
+            cd apiServer
+            umask 077
+            cat > .env <<EOF
+            POSTGRES_URL=$DATABASE_URL
+            REDIS_URL=$REDIS_URL
+            SECRET_KEY=$SECRET_KEY
+            SERVICE_TOKEN=$SERVICE_TOKEN
+            JWT_SECRET_KEY=$JWT_SECRET_KEY
+            JWT_ALGORITHM=$JWT_ALGORITHM
+            JWT_EXPIRATION_MINUTES=$JWT_EXPIRATION_MINUTES
+            RABBITMQ_URL=$RABBITMQ_URL
+            LOCAL="true"
+            EOF
+
+            /opt/msio/apiServer/venv/bin/pip install -r requirements.txt
+
+            sudo systemctl restart msio
+
+            sleep 3
+            sudo systemctl is-active --quiet msio
